@@ -5,6 +5,9 @@ import imgRealPass1 from "../../imports/Frame7/671bdc45a830fbdbad392677f1d1d3c58
 import imgPasss1 from "../../imports/Frame7/2dadf32d9b24520cae70cd3a58d0f16672ad325f.png";
 import imgQwr1 from "../../imports/Frame7/adb4cdf593b45fc3e85212ac5c399eed41c39775.png";
 import imgVk61 from "../../imports/Frame7/d3550ae37bcbcc46631351e98c4a9aa61fdc8926.png";
+import nav1 from "../assets/1nav.png";
+import nav2 from "../assets/2nav.png";
+import nav3 from "../assets/3nav.png";
 
 const STORAGE_KEY = 'realpa_valid_date';
 const HISTORY_KEY = 'realpa_date_history';
@@ -157,13 +160,70 @@ function PassCard({ onNavigate, validDate, onEditDate, isEditingDate, onDateChan
 }
 
 function BottomNav({ onNavigate }: { onNavigate: (d: NavDest) => void }) {
+  const [imageIndex, setImageIndex] = useState(0);
+  const [isReducedMotion, setIsReducedMotion] = useState(
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (isReducedMotion) {
+      setImageIndex(0);
+      return;
+    }
+
+    timerRef.current = setInterval(() => {
+      setImageIndex((i) => (i >= 2 ? 0 : i + 1));
+    }, 50);
+
+    return () => {
+      if (timerRef.current != null) {
+        clearInterval(timerRef.current);
+      }
+    };
+  }, [isReducedMotion]);
+
+  const images = [nav1, nav2, nav3];
+  const currentImage = images[imageIndex];
+
   return (
-    <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 64, background: '#111', borderTop: '1px solid #222', display: 'flex', alignItems: 'center', justifyContent: 'space-around', zIndex: 20 }}>
-      <NavBtn icon={<Home size={20} color="#9ca3af" />} label="Home" onClick={() => onNavigate('home')} />
-      <NavBtn icon={<PassesNavIcon active />} label="Passes" active />
-      <NavBtn icon={<Radio size={20} color="#9ca3af" />} label="Live" />
-      <NavBtn icon={<Ticket size={20} color="#9ca3af" />} label="Ticket" />
-      <NavBtn icon={<User size={20} color="#9ca3af" />} label="Profile" />
+    <div
+      style={{
+        position: "absolute",
+        left: 0,
+        right: 0,
+        bottom: 0,
+        height: 64,
+        background: `url(${currentImage}) center/cover`,
+        borderTop: "1px solid #222",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-around",
+        zIndex: 20,
+      }}
+    >
+      <NavBtn
+        icon={<Home size={20} color="#9ca3af" />}
+        label="Home"
+        onClick={() => onNavigate("home")}
+      />
+      <NavBtn
+        icon={<PassesNavIcon active />}
+        label="Passes"
+        active
+      />
+      <NavBtn
+        icon={<Radio size={20} color="#9ca3af" />}
+        label="Live"
+      />
+      <NavBtn
+        icon={<Ticket size={20} color="#9ca3af" />}
+        label="Ticket"
+      />
+      <NavBtn
+        icon={<User size={20} color="#9ca3af" />}
+        label="Profile"
+      />
     </div>
   );
 }
